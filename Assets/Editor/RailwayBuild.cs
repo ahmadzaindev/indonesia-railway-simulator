@@ -20,14 +20,14 @@ public static class RailwayBuild
         UnityEditor.Android.AndroidExternalToolsSettings.jdkRootPath = "/home/hatch/workspace/jdk-17";
 
         // 1.2.1: aplikasi langsung masuk Gameplay (scene pertama); MainMenu tetap ada via menu jeda.
-        PlayerSettings.bundleVersion = "1.2.1";
-        PlayerSettings.Android.bundleVersionCode = 4;
+        PlayerSettings.bundleVersion = "1.2.2";
+        PlayerSettings.Android.bundleVersionCode = 5;
 
         EditorUserBuildSettings.buildAppBundle = false;
         var options = new BuildPlayerOptions
         {
             scenes = new[] { "Assets/Scenes/Gameplay.unity", "Assets/Scenes/MainMenu.unity" },
-            locationPathName = "Builds/Android/IndonesiaRailwaySimulator-Tahap1.2.1.apk",
+            locationPathName = "Builds/Android/IndonesiaRailwaySimulator-Tahap1.2.2.apk",
             target = BuildTarget.Android,
             options = BuildOptions.None,
         };

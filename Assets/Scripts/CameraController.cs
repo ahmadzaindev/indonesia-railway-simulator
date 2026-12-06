@@ -43,14 +43,15 @@ public class CameraController : MonoBehaviour
     {
         if (target == null) return;
         Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
+        float turunDuduk = (pemain != null && pemain.Duduk) ? 0.45f : 0f; // 1.2.2: mata lebih rendah saat duduk
         if (modePertama)
         {
-            transform.position = target.position + Vector3.up * tinggiFP;
+            transform.position = target.position + Vector3.up * (tinggiFP - turunDuduk);
             transform.rotation = rot;
         }
         else
         {
-            Vector3 fokus = target.position + Vector3.up * tinggiTP;
+            Vector3 fokus = target.position + Vector3.up * (tinggiTP - turunDuduk);
             Vector3 offset = rot * new Vector3(0f, 0f, -jarakTP);
             Vector3 tujuan = fokus + offset;
             // cegah kamera menembus tanah

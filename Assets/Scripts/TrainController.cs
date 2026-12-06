@@ -12,8 +12,8 @@ public class TrainController : MonoBehaviour
     public float jarakKlakson = 85f;
     public float panjangRangkaian = 105f;
     // Keselarasan rel (wajib lurus di jalan relnya): sumbu rel dunia & tinggi kepala rel.
-    public float zRelTimur = 2.3f;       // rel utara: kereta arah timur (+X)
-    public float zRelBarat = -2.3f;      // rel selatan: kereta arah barat (-X)
+    public float zRelTimur = 0f;         // 1.2.2: satu jalur tunggal z=0
+    public float zRelBarat = 0f;
     public float tinggiKepalaRel = 0.44f;
     public float radiusRoda = 0.42f;
     public float setengahLebarRel = 0.5335f; // jarak pusat rel dari sumbu jalur (gauge 1067 mm)

@@ -20,6 +20,36 @@ and at sunset.
 | --- | --- |
 | ![Guard post](docs/screenshots/11-pos-penjaga-dekat.png) | ![Bogie on rails](docs/screenshots/08-bogie-lurus-di-rel.png) |
 
+## Stage 1.2.2 — manual barrier & siren controls
+
+- **Tap-the-object interaction** — press the physical switch panel inside the
+  guard post (barrier ON/OFF, siren ON/OFF), the barrier itself, the bench to
+  sit, dirt spots to clean, the generator, and the red emergency flag
+- **Two movement modes** — touch joystick or a big D-pad, switchable in the
+  pause menu
+- **Busy 9-track station** next to the crossing — trains arrive, stop at
+  platforms, and depart past your barrier; 25 station movements per hour
+- **Three train types** — CC201 passenger, KRL Commuter Line, and the long
+  Babaranjang coal train (2× CC205 + 20 wagons)
+- **Road traffic & NPCs** — cars, motorcycles and trucks queue at the barrier;
+  pedestrians wait and cross when it is safe
+- **5-minute warning** — a notification 5 minutes before each crossing train,
+  plus arrival/departure reports in the pause-menu log
+- **Night & rain** — starry night with station lights, optional rain with wet
+  roads
+- **Random power outages** — lights and signals die; start the generator, crank
+  the barrier by hand, or wave the red flag to stop the train
+- **Realistic track** — tidy ballast, uniform concrete sleepers, fasteners and
+  polished rail heads, alignment-audited at 0.0000 m
+
+| 9-track station | Night rain at the crossing |
+| --- | --- |
+| ![Station](docs/screenshots/Gambaran-122-Stasiun9Jalur.png) | ![Night rain](docs/screenshots/Gambaran-122-MalamHujan.png) |
+
+| Guard-post switch panel | Track detail |
+| --- | --- |
+| ![Panel](docs/screenshots/Gambaran-122-PosPanel.png) | ![Track](docs/screenshots/Gambaran-122-RelRapi.png) |
+
 ## Features
 
 - **First-person & third-person cameras** — walk the crossing with a touch

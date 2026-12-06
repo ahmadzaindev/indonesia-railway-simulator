@@ -22,6 +22,7 @@ public class GameManager : MonoBehaviour
 
     bool sireneManual;
     bool lampuManual;
+    bool mode122; // 1.2.2: jadwal & perlintasan dikendalikan Fitur122
 
     // Menu jeda runtime (1.2.1)
     GameObject jedaOverlay;
@@ -67,10 +68,19 @@ public class GameManager : MonoBehaviour
             if (btnMenu != null && btnMenu.onClick.GetPersistentEventCount() == 0)
                 btnMenu.onClick.AddListener(KembaliKeMenu);
             var judulKecil = CariTeks("TeksJudulKecil");
-            if (judulKecil != null) judulKecil.text = "Indonesia Railway Simulator — Tahap 1.2.1";
+            if (judulKecil != null) judulKecil.text = "Indonesia Railway Simulator — Tahap 1.2.2";
             var petunjuk = CariTeks("TeksPetunjuk");
             if (petunjuk != null) petunjuk.text = "Joystick kiri: berjalan  •  Seret kanan layar: melihat sekeliling  •  Tombol JEDA: menu";
             BangunMenuJeda();
+
+            // 1.2.2 — kontrol manual palang+sirene, stasiun 9 jalur, pencet objek:
+            var pemain = FindFirstObjectByType<PlayerController>();
+            if (pemain != null && perlintasan != null)
+            {
+                mode122 = true;
+                var fitur = gameObject.AddComponent<Fitur122>();
+                fitur.Inisialisasi(this, perlintasan, pemain);
+            }
         }
 
         AturStatus("Selamat bertugas, Penjaga! Jalan-jalan dulu keliling perlintasan.");
@@ -88,6 +98,7 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
+        if (mode122) return;
         if (kereta != null && kereta.SedangMelintas)
             AturStatus("KERETA MELINTAS — tetap di tempat aman!");
         if (teksInfo != null && kereta != null)
@@ -302,7 +313,7 @@ public class GameManager : MonoBehaviour
         BuatTombolUI(jedaPanelUtama.transform, "JedaKeluar121", "KELUAR",
             new Vector2(0f, -196f), new Vector2(380f, 62f), new Color(0.45f, 0.16f, 0.16f, 0.95f), 24,
             () => { Klik(); Application.Quit(); });
-        BuatTeksUI(jedaPanelUtama.transform, "KakiJeda121", "Indonesia Railway Simulator — Tahap 1.2.1",
+        BuatTeksUI(jedaPanelUtama.transform, "KakiJeda121", "Indonesia Railway Simulator — Tahap 1.2.2",
             new Vector2(0f, -262f), new Vector2(460f, 28f), 16, new Color(1f, 1f, 1f, 0.65f), TextAnchor.MiddleCenter, FontStyle.Normal);
 
         // Panel grafis
@@ -328,11 +339,14 @@ public class GameManager : MonoBehaviour
         BuatTeksUI(jedaPanelGrafis.transform, "LabelWaktu121", "WAKTU HARI (berlaku di permainan)",
             new Vector2(0f, -162f), new Vector2(600f, 30f), 19, new Color(1f, 0.92f, 0.65f), TextAnchor.MiddleCenter, FontStyle.Bold);
         BuatTombolUI(jedaPanelGrafis.transform, "JedaSiang121", "☀ SIANG",
-            new Vector2(-135f, -198f), new Vector2(250f, 52f), new Color(0.14f, 0.38f, 0.55f, 0.95f), 23,
-            () => { Klik(); WaktuHariManager.Pilih(false); });
+            new Vector2(-178f, -198f), new Vector2(164f, 52f), new Color(0.14f, 0.38f, 0.55f, 0.95f), 22,
+            () => { Klik(); WaktuHariManager.PilihMode(0); });
         BuatTombolUI(jedaPanelGrafis.transform, "JedaSenja121", "🌇 SENJA",
-            new Vector2(135f, -198f), new Vector2(250f, 52f), new Color(0.55f, 0.28f, 0.16f, 0.95f), 23,
-            () => { Klik(); WaktuHariManager.Pilih(true); });
+            new Vector2(0f, -198f), new Vector2(164f, 52f), new Color(0.55f, 0.28f, 0.16f, 0.95f), 22,
+            () => { Klik(); WaktuHariManager.PilihMode(1); });
+        BuatTombolUI(jedaPanelGrafis.transform, "JedaMalam122", "🌙 MALAM",
+            new Vector2(178f, -198f), new Vector2(164f, 52f), new Color(0.10f, 0.12f, 0.32f, 0.95f), 22,
+            () => { Klik(); WaktuHariManager.PilihMode(2); });
         BuatTeksUI(jedaPanelGrafis.transform, "CatatanGrafis121", "Ultra: tekstur 4K + bayangan 4096 — untuk HP kuat, bisa berat/panas di vivo Y05.",
             new Vector2(0f, -236f), new Vector2(620f, 30f), 16, new Color(1f, 0.85f, 0.65f, 0.9f), TextAnchor.MiddleCenter, FontStyle.Normal);
         BuatTombolUI(jedaPanelGrafis.transform, "JedaTutupGrafis121", "TUTUP",
@@ -346,7 +360,7 @@ public class GameManager : MonoBehaviour
         BuatTeksUI(jedaPanelTentang.transform, "JudulTentang121", "TENTANG GAME INI",
             new Vector2(0f, 168f), new Vector2(600f, 44f), 30, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
         BuatTeksUI(jedaPanelTentang.transform, "IsiTentang121",
-            "Indonesia Railway Simulator adalah game simulator\npenjaga perlintasan kereta api Indonesia.\n\nTahap 1 (Fondasi): jalan-jalan sebagai penjaga,\nnaik-turunkan palang, nyalakan sirene & lampu,\ndan sambut kereta CC201 yang melintas.\n\nSistem kereta penuh hadir di Tahap 2.",
+            "Indonesia Railway Simulator adalah game simulator\npenjaga perlintasan kereta api Indonesia.\n\nTahap 1.2.2: palang & sirene manual (pencet objek),\nStasiun Zain 9 jalur, kereta CC201/KRL/Babaranjang,\nkendaraan, NPC, mode malam & hujan, mati lampu.\n\nSistem kereta penuh hadir di Tahap 2.",
             new Vector2(0f, 38f), new Vector2(600f, 240f), 21, new Color(0.92f, 0.95f, 1f), TextAnchor.MiddleCenter, FontStyle.Normal);
         BuatTeksUI(jedaPanelTentang.transform, "KreditTentang121", "Created by AHMAD ZAIN",
             new Vector2(0f, -110f), new Vector2(600f, 36f), 26, new Color(1f, 0.92f, 0.65f), TextAnchor.MiddleCenter, FontStyle.Bold);

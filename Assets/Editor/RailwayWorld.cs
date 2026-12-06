@@ -1172,67 +1172,71 @@ public static class RailwayWorld
         Silinder(akar, "PetakTanah2", new Vector3(12f, 0.015f, 8f), 2.4f, 0.03f, "TanahFoto");
     }
 
+    static void BalasTrapesiumEditor(Transform akar, float x0, float x1)
+    {
+        float y0 = 0f, y1 = 0.20f, bBawah = 2.9f, bAtas = 1.85f;
+        var verts = new List<Vector3>();
+        var norms = new List<Vector3>();
+        var tris = new List<int>();
+        var uvs = new List<Vector2>();
+        void Kuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            int dasar = verts.Count;
+            verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(d);
+            var n = Vector3.Cross(b - a, d - a).normalized;
+            for (int i = 0; i < 4; i++) { norms.Add(n); uvs.Add(new Vector2(i % 2, i / 2)); }
+            tris.Add(dasar); tris.Add(dasar + 1); tris.Add(dasar + 2);
+            tris.Add(dasar); tris.Add(dasar + 2); tris.Add(dasar + 3);
+        }
+        Kuad(new Vector3(x0, y1, -bAtas), new Vector3(x1, y1, -bAtas), new Vector3(x1, y1, bAtas), new Vector3(x0, y1, bAtas));
+        Kuad(new Vector3(x0, y0, -bBawah), new Vector3(x1, y0, -bBawah), new Vector3(x1, y1, -bAtas), new Vector3(x0, y1, -bAtas));
+        Kuad(new Vector3(x0, y1, bAtas), new Vector3(x1, y1, bAtas), new Vector3(x1, y0, bBawah), new Vector3(x0, y0, bBawah));
+        Kuad(new Vector3(x0, y0, -bBawah), new Vector3(x0, y1, -bAtas), new Vector3(x0, y1, bAtas), new Vector3(x0, y0, bBawah));
+        Kuad(new Vector3(x1, y0, bBawah), new Vector3(x1, y1, bAtas), new Vector3(x1, y1, -bAtas), new Vector3(x1, y0, -bBawah));
+        var mesh = new Mesh { name = "BalasTrapesium" };
+        mesh.SetVertices(verts);
+        mesh.SetNormals(norms);
+        mesh.SetUVs(0, uvs);
+        mesh.SetTriangles(tris, 0);
+        var go = new GameObject("BalasTrapesium");
+        go.transform.SetParent(akar, false);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        go.AddComponent<MeshRenderer>().sharedMaterial = Bahan["Kerikil"];
+        go.AddComponent<MeshCollider>();
+    }
+
     static void BuatRel(Transform akar)
     {
-        // bantalan kerikil (dua segmen, celah di jalan)
-        foreach (float tanda in new[] { -1f, 1f })
-        {
-            float panjang = (LebarDunia - 8f) / 2f;
-            float pusat = tanda * (4f + panjang / 2f);
-            Kotak(akar, "KerikilRel" + (tanda < 0 ? "Barat" : "Timur"),
-                new Vector3(pusat, 0.09f, 0f), new Vector3(panjang, 0.18f, 9.6f), "Kerikil", collider: true);
-        }
+        // 1.2.2 — SATU jalur tunggal rapi seperti rel sungguhan:
+        // balas trapesium bahu miring bersih, bantalan beton seragam 0,65 m sejajar sempurna,
+        // penambat di tiap bantalan, rel baja berprofil + kepala mengkilap bekas roda.
+        BalasTrapesiumEditor(akar, -200f, 205f);
 
-        // bantalan gabungan (kayu & beton berselang) + penambat rel
-        var bantalanKayu = new List<(Vector3, Vector3, float)>();
         var bantalanBeton = new List<(Vector3, Vector3, float)>();
         var penambat = new List<(Vector3, Vector3, float)>();
-        int idxBantalan = 0;
-        foreach (float zc in new[] { ZRelSelatan, ZRelUtara })
-            for (float x = -198f; x <= 198f; x += 0.78f)
-            {
-                if (Mathf.Abs(x) < 4.1f) continue;
-                var item = (new Vector3(x, 0.24f, zc), new Vector3(0.24f, 0.12f, 2.0f), 0f);
-                if (idxBantalan % 3 == 2) bantalanBeton.Add(item); else bantalanKayu.Add(item);
-                if (idxBantalan % 2 == 0 && Mathf.Abs(x) < 120f)
-                    foreach (float dz in new[] { -0.62f, -0.45f, 0.45f, 0.62f })
-                        penambat.Add((new Vector3(x, 0.315f, zc + dz), new Vector3(0.10f, 0.03f, 0.08f), 0f));
-                idxBantalan++;
-            }
-        GabunganKotak(akar, "BantalanRel", bantalanKayu, "Bantalan");
+        for (float x = -199.6f; x <= 204.6f; x += 0.65f)
+        {
+            if (Mathf.Abs(x) < 4.1f) continue;
+            bantalanBeton.Add((new Vector3(x, 0.26f, 0f), new Vector3(0.24f, 0.12f, 2.4f), 0f));
+            foreach (float dz in new[] { -0.62f, -0.45f, 0.45f, 0.62f })
+                penambat.Add((new Vector3(x, 0.335f, dz), new Vector3(0.10f, 0.035f, 0.09f), 0f));
+        }
         GabunganKotak(akar, "BantalanRelBeton", bantalanBeton, "BantalanBeton");
         GabunganKotak(akar, "PenambatRel", penambat, "Hitam");
 
         // rel baja berprofil: kaki lebar + badan + kepala mengkilap (permukaan kontak roda)
-        foreach (float zc in new[] { ZRelSelatan, ZRelUtara })
-            foreach (float dz in new[] { -0.5335f, 0.5335f })
-            {
-                Kotak(akar, "KakiRel", new Vector3(0f, 0.315f, zc + dz), new Vector3(LebarDunia, 0.03f, 0.14f), "RelBaja");
-                Kotak(akar, "RelBaja", new Vector3(0f, 0.37f, zc + dz), new Vector3(LebarDunia, 0.14f, 0.07f), "RelBaja");
-                Kotak(akar, "KepalaRel", new Vector3(0f, TinggiRelAtas - 0.005f, zc + dz), new Vector3(LebarDunia, 0.01f, 0.045f), "RelKepala");
-            }
-
-        // batu ballast lepas di tepi jalur (detail dekat perlintasan)
-        var batu = new List<(Vector3, Vector3, float)>();
-        var rndBatu = new System.Random(99);
-        for (int i = 0; i < 420; i++)
+        foreach (float dz in new[] { -0.5335f, 0.5335f })
         {
-            float x = (float)(rndBatu.NextDouble() * 160 - 80);
-            float z = (float)(rndBatu.NextDouble() * 9.6 - 4.8);
-            if (Mathf.Abs(x) < 5f) continue;
-            float s = 0.08f + (float)rndBatu.NextDouble() * 0.14f;
-            batu.Add((new Vector3(x, 0.20f, z), new Vector3(s, s * 0.6f, s), (float)rndBatu.NextDouble() * 40f));
+            Kotak(akar, "KakiRel", new Vector3(2.5f, 0.335f, dz), new Vector3(405f, 0.03f, 0.14f), "RelBaja");
+            Kotak(akar, "RelBaja", new Vector3(2.5f, 0.39f, dz), new Vector3(405f, 0.08f, 0.07f), "RelBaja");
+            Kotak(akar, "KepalaRel", new Vector3(2.5f, TinggiRelAtas - 0.005f, dz), new Vector3(405f, 0.01f, 0.05f), "RelKepala");
         }
-        GabunganKotak(akar, "BatuBallast", batu, "Kerikil");
 
-        // dek perlintasan (beton + papan di antara rel)
+        // dek perlintasan rata jalan: rel tertanam rapi, papan di antara & samping rel
         Kotak(akar, "DekPerlintasan", new Vector3(0f, 0.20f, 0f), new Vector3(7.4f, 0.40f, 10.2f), "Beton", collider: true);
-        foreach (float zc in new[] { ZRelSelatan, ZRelUtara })
-        {
-            Kotak(akar, "PapanAntaraRel", new Vector3(0f, 0.405f, zc), new Vector3(7.4f, 0.02f, 1.5f), "Kayu");
-            Kotak(akar, "PapanSampingRelA", new Vector3(0f, 0.405f, zc - 0.95f), new Vector3(7.4f, 0.02f, 0.35f), "Kayu");
-            Kotak(akar, "PapanSampingRelB", new Vector3(0f, 0.405f, zc + 0.95f), new Vector3(7.4f, 0.02f, 0.35f), "Kayu");
-        }
+        Kotak(akar, "PapanAntaraRel", new Vector3(0f, 0.405f, 0f), new Vector3(7.4f, 0.02f, 0.95f), "Kayu");
+        Kotak(akar, "PapanSampingRelA", new Vector3(0f, 0.405f, -0.95f), new Vector3(7.4f, 0.02f, 0.7f), "Kayu");
+        Kotak(akar, "PapanSampingRelB", new Vector3(0f, 0.405f, 0.95f), new Vector3(7.4f, 0.02f, 0.7f), "Kayu");
         // tanjakan kecil jalan ke dek
         foreach (float tanda in new[] { -1f, 1f })
         {
@@ -1531,11 +1535,9 @@ public static class RailwayWorld
             if (Mathf.Abs(x) < 8f) continue;
             Silinder(akar, "TiangKRL", new Vector3(x, 3.2f, 5.6f), 0.10f, 6.4f, "AbuGelap", collider: true);
             Kotak(akar, "LenganKRL", new Vector3(x, 5.9f, 2.6f), new Vector3(0.08f, 0.08f, 6.2f), "AbuGelap");
-            Kotak(akar, "GantungKRL", new Vector3(x, 5.55f, ZRelUtara), new Vector3(0.04f, 0.7f, 0.04f), "AbuGelap");
-            Kotak(akar, "GantungKRL2", new Vector3(x, 5.55f, ZRelSelatan), new Vector3(0.04f, 0.7f, 0.04f), "AbuGelap");
+            Kotak(akar, "GantungKRL", new Vector3(x, 5.55f, 0f), new Vector3(0.04f, 0.7f, 0.04f), "AbuGelap");
         }
-        Kotak(akar, "KabelKRLUtara", new Vector3(0f, 5.2f, ZRelUtara), new Vector3(220f, 0.03f, 0.03f), "Hitam");
-        Kotak(akar, "KabelKRLSelatan", new Vector3(0f, 5.2f, ZRelSelatan), new Vector3(220f, 0.03f, 0.03f), "Hitam");
+        Kotak(akar, "KabelKRL", new Vector3(0f, 5.2f, 0f), new Vector3(220f, 0.03f, 0.03f), "Hitam");
     }
 
     static void BuatPagar(Transform akar)
@@ -1749,12 +1751,12 @@ public static class RailwayWorld
     {
         // pegunungan latar bernoise (kabut atmosfer memberi kesan jauh seperti referensi)
         BuatGunung(akar, new Vector3(-150f, -2f, -130f), 95f, 52f, 301);
-        BuatGunung(akar, new Vector3(160f, -2f, -110f), 105f, 58f, 302);
+        BuatGunung(akar, new Vector3(195f, -2f, -195f), 100f, 58f, 302);
         BuatGunung(akar, new Vector3(-70f, -2f, 180f), 120f, 64f, 303);
-        BuatGunung(akar, new Vector3(150f, -2f, 150f), 100f, 54f, 304);
+        BuatGunung(akar, new Vector3(195f, -2f, 215f), 100f, 54f, 304);
         BuatGunung(akar, new Vector3(0f, -2f, -200f), 140f, 68f, 305);
         BuatGunung(akar, new Vector3(-190f, -2f, 40f), 90f, 46f, 306);
-        BuatGunung(akar, new Vector3(200f, -2f, 30f), 95f, 50f, 307);
+        BuatGunung(akar, new Vector3(290f, -2f, 130f), 95f, 50f, 307);
 
         // awan: pita lembut pada skybox gradien (tanpa quad persegi yang terlihat tepinya)
     }
@@ -1764,7 +1766,7 @@ public static class RailwayWorld
     {
         var go = new GameObject("Kereta");
         go.transform.SetParent(akar, false);
-        go.transform.localPosition = new Vector3(-190f, 0f, ZRelSelatan);
+        go.transform.localPosition = new Vector3(-190f, 0f, 0f);
         var kontrol = go.AddComponent<TrainController>();
         var roda = new List<Transform>();
         var t = go.transform;

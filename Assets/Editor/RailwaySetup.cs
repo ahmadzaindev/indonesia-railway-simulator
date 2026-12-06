@@ -37,8 +37,8 @@ public static class RailwaySetup
         PlayerSettings.productName = "Indonesia Railway Simulator — AHMAD ZAIN";
         PlayerSettings.companyName = "AHMAD ZAIN";
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "id.zain.railwaysimulator");
-        PlayerSettings.bundleVersion = "1.2.1";
-        PlayerSettings.Android.bundleVersionCode = 4;
+        PlayerSettings.bundleVersion = "1.2.2";
+        PlayerSettings.Android.bundleVersionCode = 5;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
         PlayerSettings.allowedAutorotateToPortrait = false;
         PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
@@ -343,7 +343,7 @@ public static class RailwaySetup
         var (btnKeluar, _) = BuatTombol(ct, "TombolKeluar", "KELUAR",
             new Vector2(0f, -250f), new Vector2(460f, 64f), new Color(0.45f, 0.16f, 0.16f, 0.92f), 24);
 
-        BuatTeks(ct, "KakiMenu", "Versi 1.2.1  •  Langsung bermain — tanpa login, tanpa internet",
+        BuatTeks(ct, "KakiMenu", "Versi 1.2.2  •  Langsung bermain — tanpa login, tanpa internet",
             new Vector2(0f, -330f), new Vector2(1000f, 28f), 16, new Color(1f, 1f, 1f, 0.65f), TextAnchor.MiddleCenter, FontStyle.Normal);
 
         // panel grafis
