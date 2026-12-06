@@ -1,0 +1,85 @@
+# Indonesia Railway Simulator
+
+**A 3D Indonesian level-crossing guard simulator for Android — built with Unity (URP).**
+Created by **AHMAD ZAIN**
+
+You play as the guard (*penjaga perlintasan*) of a rural Indonesian railway
+level crossing: watch the tracks, sound the siren, flash the warning lights,
+lower the barriers, and keep the crossing safe as trains roll through — by day
+and at sunset.
+
+![Indonesia Railway Simulator — Stage 1.2](docs/screenshots/Tampilan-Tahap1.2.png)
+
+## Screenshots
+
+| Level crossing at sunset | CC201 locomotive up close |
+| --- | --- |
+| ![Sunset crossing](docs/screenshots/09-sunset-perlintasan.png) | ![CC201 close-up](docs/screenshots/10-cc201-dekat.png) |
+
+| Guard post | Bogie running true on the rails |
+| --- | --- |
+| ![Guard post](docs/screenshots/11-pos-penjaga-dekat.png) | ![Bogie on rails](docs/screenshots/08-bogie-lurus-di-rel.png) |
+
+## Features
+
+- **First-person & third-person cameras** — walk the crossing with a touch
+  joystick, drag to look around, switch views at any time
+- **Working level crossing** — animated barriers on both sides, flashing red
+  warning lights, bell, siren and light controls
+- **CC201 diesel locomotive** with passenger coaches passing on a schedule,
+  horn included; wheels and bogies are alignment-audited so the train runs
+  exactly on the rails (0.0000 m deviation in the built-in `AuditRel` check)
+- **Day / Sunset modes** — warm Indonesian afternoon light or a purple-orange
+  sunset skybox with the guard-post lamps on
+- **Graphics tiers** — Low / Medium / High / **Ultra Realistic**, with
+  photo-based PBR textures, soft shadows, SSAO, reflection probes and
+  filmic ACES colour grading
+- **GPU performance work** — SRP Batcher, GPU Resident Drawer with GPU
+  occlusion culling, GPU instancing for sleepers/ballast/vegetation, FSR 1.0
+  dynamic resolution and LOD groups, so realistic visuals stay playable on
+  modest Android phones
+- **Standalone APK** — install, tap the icon, press *MULAI GAME* and play.
+  No login, no internet required
+
+## Project status
+
+**Stage 1.2 "Photoreal" — playable APK.** The foundation is complete:
+procedural Indonesian crossing world (double track, ballast, sleepers,
+guard post with control panel and train timetable, crossing signs, houses,
+mountains), a walkable guard character, the full crossing interaction set,
+and one scheduled CC201 train proving the loop end to end.
+
+### Roadmap
+
+- **Stage 2 — Train system:** CC203/CC206 locomotives, more coach types,
+  timetables, engine audio
+- **Stage 3 — Guard system:** CCTV, safety scoring, incident events
+- **Stage 4 — Open world:** road traffic, settlements, a station, NPCs
+- **Stage 5 — Finishing:** weather, missions, optimisation, release build
+
+## Tech
+
+- Unity 6 with Universal Render Pipeline (URP)
+- Procedural world generation and photo-based PBR materials
+- Android (ARM64), landscape 1280×720
+
+## Repository layout
+
+- `Assets/Scripts/` — gameplay: player, cameras, crossing controller, train
+  controller (with rail-alignment audit), day/sunset manager, graphics
+  settings, HUD and menus
+- `Assets/Editor/` — world builder, scene setup, render checks, APK build
+- `docs/screenshots/` — renders from the current build
+
+> Note: this repository contains the game's source scripts and editor
+> tooling. Generated scene/texture assets from the full Unity project are
+> not included yet; the world is rebuilt procedurally by the editor tools.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+---
+
+*Indonesia Railway Simulator — Created by AHMAD ZAIN. "Kereta Api, Budaya
+Kita, Kebanggaan Indonesia" (Railways: our culture, Indonesia's pride).*
