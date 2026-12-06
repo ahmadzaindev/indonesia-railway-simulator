@@ -1,5 +1,8 @@
 // MainMenuController.cs — Menu utama: Mulai, Pengaturan Grafis, Tentang (Created by AHMAD ZAIN).
+// Perbaikan 1.2.1: semua tombol dihubungkan di runtime (listener editor lama tidak tersimpan di scene,
+// sehingga tombol mati di build). Wiring runtime hanya dipasang bila belum ada listener persisten.
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -7,11 +10,18 @@ public class MainMenuController : MonoBehaviour
 {
     public GameObject panelGrafis;
     public GameObject panelTentang;
-    public Button[] tombolPreset;      // 0 Rendah, 1 Sedang, 2 Tinggi
+    public Button[] tombolPreset;      // 0 Rendah, 1 Sedang, 2 Tinggi, 3 Ultra
     public Text teksPresetAktif;
     public Button tombolResolusiDinamis;
     public Text teksResolusiDinamis;
     public AudioSource sumberKlik;
+
+    void Awake()
+    {
+        PastikanEventSystem();
+        HubungkanTombol();
+        AmankanRaycast();
+    }
 
     void Start()
     {
@@ -19,9 +29,81 @@ public class MainMenuController : MonoBehaviour
         if (sumberKlik != null) sumberKlik.clip = AudioSynth.Klik();
         if (panelGrafis) panelGrafis.SetActive(false);
         if (panelTentang) panelTentang.SetActive(false);
+        var kaki = CariTeks("KakiMenu");
+        if (kaki != null) kaki.text = "Versi 1.2.1  •  Langsung bermain — tanpa login, tanpa internet";
         SegarkanPreset();
     }
 
+    // ---------- Wiring tombol (perbaikan 1.2.1) ----------
+    void PastikanEventSystem()
+    {
+        if (FindFirstObjectByType<EventSystem>() != null) return;
+        var es = new GameObject("EventSystem");
+        es.AddComponent<EventSystem>();
+        es.AddComponent<StandaloneInputModule>(); // activeInputHandler proyek = Old Input Manager
+        Debug.Log("[Menu] EventSystem dibuat ulang karena tidak ditemukan.");
+    }
+
+    Button CariTombol(string nama)
+    {
+        var canvas = FindFirstObjectByType<Canvas>();
+        if (canvas == null) return null;
+        foreach (var b in canvas.GetComponentsInChildren<Button>(true))
+            if (b.gameObject.name == nama) return b;
+        return null;
+    }
+
+    Text CariTeks(string nama)
+    {
+        var canvas = FindFirstObjectByType<Canvas>();
+        if (canvas == null) return null;
+        foreach (var t in canvas.GetComponentsInChildren<Text>(true))
+            if (t.gameObject.name == nama) return t;
+        return null;
+    }
+
+    static void Pasang(Button b, UnityEngine.Events.UnityAction aksi)
+    {
+        if (b == null) return;
+        b.interactable = true;
+        if (b.targetGraphic != null) b.targetGraphic.raycastTarget = true;
+        // Bila scene hasil regenerasi sudah punya listener persisten, jangan dobel.
+        if (b.onClick.GetPersistentEventCount() == 0)
+            b.onClick.AddListener(aksi);
+    }
+
+    void HubungkanTombol()
+    {
+        Pasang(CariTombol("TombolMulai"), Mulai);
+        Pasang(CariTombol("TombolGrafis"), BukaGrafis);
+        Pasang(CariTombol("TombolTentang"), BukaTentang);
+        Pasang(CariTombol("TombolKeluar"), Keluar);
+        Pasang(CariTombol("TutupGrafis"), TutupPanel);
+        Pasang(CariTombol("TutupTentang"), TutupPanel);
+        Pasang(CariTombol("ResolusiDinamis"), GantiResolusiDinamis);
+        Pasang(CariTombol("WaktuSiang"), PilihSiang);
+        Pasang(CariTombol("WaktuSenja"), PilihSenja);
+        Pasang(CariTombol("PresetRendah"), () => PilihPreset(0));
+        Pasang(CariTombol("PresetSedang"), () => PilihPreset(1));
+        Pasang(CariTombol("PresetTinggi"), () => PilihPreset(2));
+        Pasang(CariTombol("PresetUltra"), () => PilihPreset(3));
+    }
+
+    // Teks/dekorasi tidak boleh menelan sentuhan; panel tetap memblokir klik di belakangnya.
+    void AmankanRaycast()
+    {
+        var canvas = FindFirstObjectByType<Canvas>();
+        if (canvas == null) return;
+        foreach (var t in canvas.GetComponentsInChildren<Text>(true))
+            t.raycastTarget = false;
+        foreach (var b in canvas.GetComponentsInChildren<Button>(true))
+        {
+            b.interactable = true;
+            if (b.targetGraphic != null) b.targetGraphic.raycastTarget = true;
+        }
+    }
+
+    // ---------- Aksi menu ----------
     public void Mulai()
     {
         Klik();
@@ -51,6 +133,9 @@ public class MainMenuController : MonoBehaviour
         Klik();
         WaktuHariManager.Pilih(senja);
     }
+
+    public void PilihSiang() => PilihWaktu(false);
+    public void PilihSenja() => PilihWaktu(true);
 
     public void Keluar() { Klik(); Application.Quit(); }
 

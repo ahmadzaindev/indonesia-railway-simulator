@@ -22,10 +22,11 @@ public static class RailwaySetup
         RailwayWorld.BuatTeksturDanMaterial();
         BuatSceneGameplay();
         BuatSceneMenu();
+        // 1.2.1: Gameplay scene pertama — aplikasi langsung masuk permainan.
         EditorBuildSettings.scenes = new[]
         {
-            new EditorBuildSettingsScene("Assets/Scenes/MainMenu.unity", true),
             new EditorBuildSettingsScene("Assets/Scenes/Gameplay.unity", true),
+            new EditorBuildSettingsScene("Assets/Scenes/MainMenu.unity", true),
         };
         AssetDatabase.SaveAssets();
         Debug.Log("[Railway] Setup SELESAI. Scene: MainMenu + Gameplay.");
@@ -36,8 +37,8 @@ public static class RailwaySetup
         PlayerSettings.productName = "Indonesia Railway Simulator — AHMAD ZAIN";
         PlayerSettings.companyName = "AHMAD ZAIN";
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "id.zain.railwaysimulator");
-        PlayerSettings.bundleVersion = "1.2";
-        PlayerSettings.Android.bundleVersionCode = 3;
+        PlayerSettings.bundleVersion = "1.2.1";
+        PlayerSettings.Android.bundleVersionCode = 4;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
         PlayerSettings.allowedAutorotateToPortrait = false;
         PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
@@ -286,7 +287,8 @@ public static class RailwaySetup
         gm.tombolLanjut = btnLanjut;
         gm.tombolMenuJeda = btnMenuJeda;
         gm.panelJeda = panelJeda;
-        btnMenu.onClick.AddListener(gm.KembaliKeMenu);
+        // Listener PERSISTEN agar tersimpan di scene (perbaikan 1.2.1 — AddListener runtime tidak terserialisasi).
+        UnityEditor.Events.UnityEventTools.AddPersistentListener(btnMenu.onClick, gm.KembaliKeMenu);
 
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/Gameplay.unity");
         Debug.Log("[Railway] Scene Gameplay tersimpan.");
@@ -341,7 +343,7 @@ public static class RailwaySetup
         var (btnKeluar, _) = BuatTombol(ct, "TombolKeluar", "KELUAR",
             new Vector2(0f, -250f), new Vector2(460f, 64f), new Color(0.45f, 0.16f, 0.16f, 0.92f), 24);
 
-        BuatTeks(ct, "KakiMenu", "Versi 1.2 Photoreal  •  Ketuk MULAI GAME untuk langsung bermain — tanpa login, tanpa internet",
+        BuatTeks(ct, "KakiMenu", "Versi 1.2.1  •  Langsung bermain — tanpa login, tanpa internet",
             new Vector2(0f, -330f), new Vector2(1000f, 28f), 16, new Color(1f, 1f, 1f, 0.65f), TextAnchor.MiddleCenter, FontStyle.Normal);
 
         // panel grafis
@@ -397,19 +399,21 @@ public static class RailwaySetup
         menu.teksResolusiDinamis = btnDinamis.GetComponentInChildren<Text>();
         menu.sumberKlik = menuGo.AddComponent<AudioSource>();
 
-        btnMulai.onClick.AddListener(menu.Mulai);
-        btnGrafis.onClick.AddListener(menu.BukaGrafis);
-        btnTentang.onClick.AddListener(menu.BukaTentang);
-        btnKeluar.onClick.AddListener(menu.Keluar);
-        btnTutupGrafis.onClick.AddListener(menu.TutupPanel);
-        btnTutupTentang.onClick.AddListener(menu.TutupPanel);
-        btnDinamis.onClick.AddListener(menu.GantiResolusiDinamis);
-        btnSiang.onClick.AddListener(() => menu.PilihWaktu(false));
-        btnSenja.onClick.AddListener(() => menu.PilihWaktu(true));
-        pRendah.onClick.AddListener(() => menu.PilihPreset(0));
-        pSedang.onClick.AddListener(() => menu.PilihPreset(1));
-        pTinggi.onClick.AddListener(() => menu.PilihPreset(2));
-        pUltra.onClick.AddListener(() => menu.PilihPreset(3));
+        // Listener PERSISTEN agar tersimpan di scene (perbaikan 1.2.1 — AddListener runtime tidak terserialisasi,
+        // itulah sebab semua tombol menu mati di build 1.2). Runtime wiring di MainMenuController menjadi cadangan.
+        UnityEditor.Events.UnityEventTools.AddPersistentListener(btnMulai.onClick, menu.Mulai);
+        UnityEditor.Events.UnityEventTools.AddPersistentListener(btnGrafis.onClick, menu.BukaGrafis);
+        UnityEditor.Events.UnityEventTools.AddPersistentListener(btnTentang.onClick, menu.BukaTentang);
+        UnityEditor.Events.UnityEventTools.AddPersistentListener(btnKeluar.onClick, menu.Keluar);
+        UnityEditor.Events.UnityEventTools.AddPersistentListener(btnTutupGrafis.onClick, menu.TutupPanel);
+        UnityEditor.Events.UnityEventTools.AddPersistentListener(btnTutupTentang.onClick, menu.TutupPanel);
+        UnityEditor.Events.UnityEventTools.AddPersistentListener(btnDinamis.onClick, menu.GantiResolusiDinamis);
+        UnityEditor.Events.UnityEventTools.AddPersistentListener(btnSiang.onClick, menu.PilihSiang);
+        UnityEditor.Events.UnityEventTools.AddPersistentListener(btnSenja.onClick, menu.PilihSenja);
+        UnityEditor.Events.UnityEventTools.AddIntPersistentListener(pRendah.onClick, menu.PilihPreset, 0);
+        UnityEditor.Events.UnityEventTools.AddIntPersistentListener(pSedang.onClick, menu.PilihPreset, 1);
+        UnityEditor.Events.UnityEventTools.AddIntPersistentListener(pTinggi.onClick, menu.PilihPreset, 2);
+        UnityEditor.Events.UnityEventTools.AddIntPersistentListener(pUltra.onClick, menu.PilihPreset, 3);
 
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/MainMenu.unity");
         Debug.Log("[Railway] Scene MainMenu tersimpan.");

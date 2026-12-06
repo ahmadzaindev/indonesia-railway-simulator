@@ -38,10 +38,17 @@ and at sunset.
   occlusion culling, GPU instancing for sleepers/ballast/vegetation, FSR 1.0
   dynamic resolution and LOD groups, so realistic visuals stay playable on
   modest Android phones
-- **Standalone APK** — install, tap the icon, press *MULAI GAME* and play.
-  No login, no internet required
+- **Standalone APK** — install, tap the icon, and you are straight in the
+  game (Stage 1.2.1 boots directly into gameplay; settings live in the
+  in-game pause menu). No login, no internet required
 
 ## Project status
+
+**Stage 1.2.1 — direct-to-gameplay fix.** The app now opens straight into
+gameplay (no start button), with a full runtime pause menu (graphics
+presets, day/sunset, about, exit) and all menu buttons wired at runtime.
+This fixes a Stage 1.2 bug where editor-wired menu buttons lost their
+listeners in the Android build.
 
 **Stage 1.2 "Photoreal" — playable APK.** The foundation is complete:
 procedural Indonesian crossing world (double track, ballast, sleepers,
